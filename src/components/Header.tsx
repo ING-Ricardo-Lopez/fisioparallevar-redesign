@@ -1,104 +1,79 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { List, X } from "./Icons";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
+import { useState } from "react";
+import Letters from "./Letters";
 
-const NAV_LINKS = [
-  { label: "Inicio", href: "#hero" },
+const NAV = [
+  { label: "Abril López", href: "#abril" },
+  { label: "Método", href: "#metodo" },
   { label: "Cursos", href: "#cursos" },
-  { label: "Sobre Abril", href: "#about" },
-  { label: "Testimonios", href: "#testimonios" },
-  { label: "Contacto", href: "#contacto" },
+  { label: "Alumnas", href: "#alumnas" },
+  { label: "Dudas", href: "#dudas" },
 ];
 
 export default function Header() {
+  const { scrollY, scrollYProgress } = useScroll();
+  const pulled = useTransform(scrollYProgress, (p) => `${(p - 1) * 100}%`);
+  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 40));
+  const light = solid || open;
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 will-change-transform transition-[background-color,box-shadow] duration-150 ${
-        scrolled
-          ? "bg-surface border-b border-border shadow-sm"
-          : "bg-ink"
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${
+        light ? "bg-ground text-ink" : "on-dark text-white"
       }`}
+      onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
     >
-      <nav className="container-section flex items-center justify-between h-16 md:h-20">
-        <a
-          href="#hero"
-          className={`text-sm font-semibold tracking-tight transition-colors duration-300 ${
-            scrolled ? "text-ink" : "text-surface-elevated/90 hover:text-surface-elevated"
-          }`}
-        >
-          FISIOPARALLEVAR
+      <nav aria-label="Principal" className="wrap flex h-16 items-center justify-between gap-6">
+        <a href="#inicio" className="display text-xl" onClick={() => setOpen(false)}>
+          <Letters width={130}>fisio</Letters>
+          <Letters width={62}>para</Letters>
+          <Letters width={100}>llevar</Letters>
         </a>
 
-        {/* Desktop */}
-        <ul className="hidden md:flex items-center gap-8">
-          {NAV_LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className={`text-xs font-medium tracking-widest uppercase transition-colors duration-300 ${
-                  scrolled
-                    ? "text-ink-muted hover:text-ink"
-                      : "text-surface-elevated/70 hover:text-surface-elevated"
-                }`}
-              >
-                {link.label}
+        <ul className="hidden items-center gap-8 md:flex">
+          {NAV.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} className="py-2 font-semibold underline-offset-8 hover:underline">
+                {item.label}
               </a>
             </li>
           ))}
         </ul>
 
-        {/* Mobile toggle */}
         <button
-          onClick={() => setOpen(!open)}
-          className={`md:hidden transition-colors duration-300 ${
-            scrolled ? "text-ink hover:text-ink/70" : "text-surface-elevated/90 hover:text-surface-elevated"
-          }`}
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          type="button"
+          className="-mr-3 flex min-h-11 items-center px-3 font-bold md:hidden"
+          aria-expanded={open}
+          aria-controls="menu"
+          onClick={() => setOpen((value) => !value)}
         >
-          {open ? <X size={20} /> : <List size={20} />}
+          {open ? "Cerrar" : "Menú"}
         </button>
       </nav>
 
-      {/* Mobile menu */}
-      {open && (
-        <div
-          className={`md:hidden animate-fade-in border-b ${
-            scrolled
-              ? "bg-surface border-border"
-              : "bg-ink border-white/10"
-          }`}
-          style={{ animationDuration: "0.2s" }}
-        >
-          <ul className="container-section py-6 flex flex-col gap-4">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className={`block py-2 text-sm font-medium transition-colors ${
-                    scrolled
-                      ? "text-ink-muted hover:text-ink"
-                    : "text-surface-elevated/70 hover:text-surface-elevated"
-                  }`}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <ul id="menu" hidden={!open} className="wrap pb-6 md:hidden">
+        {NAV.map((item) => (
+          <li key={item.href}>
+            <a
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="display block border-t border-ink/15 py-4 text-2xl"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {/* Scroll progress: the tape being pulled out. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-full h-3 overflow-hidden">
+        <motion.div className="tape-x h-full border-b border-b-ink/40 w-full border-r-8 border-ink" style={{ x: pulled }} />
+      </div>
     </header>
   );
 }

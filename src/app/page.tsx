@@ -1,27 +1,32 @@
+import About from "@/components/About";
+import Calculator from "@/components/Calculator";
+import ClosingCta from "@/components/ClosingCta";
+import CourseFinder from "@/components/CourseFinder";
+import Faq from "@/components/Faq";
+import Footer from "@/components/Footer";
+import Frustrations from "@/components/Frustrations";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import CoursesSection from "@/components/CoursesSection";
-import AboutSection from "@/components/AboutSection";
-import TestimonialsSection from "@/components/TestimonialsSection";
-import MethodSection from "@/components/MethodSection";
-import GallerySection from "@/components/GallerySection";
-import WhyChooseUs from "@/components/WhyChooseUs";
-import CtaSection from "@/components/CtaSection";
-import Footer from "@/components/Footer";
+import Method from "@/components/Method";
+import Students from "@/components/Students";
 
 export default function Home() {
   return (
     <>
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Header />
-      <main>
+      <main id="contenido">
         <Hero />
-        <CoursesSection />
-        <AboutSection />
-        <WhyChooseUs />
-        <TestimonialsSection />
-        <MethodSection />
-        <GallerySection />
-        <CtaSection />
+        <Frustrations />
+        <About />
+        <Calculator />
+        <Method />
+        <CourseFinder />
+        <Students />
+        <Faq />
+        <ClosingCta />
       </main>
       <Footer />
     </>
